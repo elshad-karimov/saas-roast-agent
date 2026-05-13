@@ -1,0 +1,24 @@
+anthropic>=0.92.0
+python-dotenv>=1.0.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.12
+pytest>=8.0
+# PDF export. xhtml2pdf installs cleanly on macOS only with --no-deps because
+# its declared svglib dep transitively requires pycairo (system Cairo + C compiler).
+# Bootstrap with:
+#   pip install --no-deps xhtml2pdf
+#   pip install markdown html5lib pypdf arabic-reshaper python-bidi \
+#               asn1crypto oscrypto pyhanko-certvalidator pyhanko reportlab
+markdown>=3.7
+html5lib>=1.1
+pypdf>=4.0
+arabic-reshaper>=3.0
+python-bidi>=0.6
+asn1crypto>=1.5
+oscrypto>=1.3
+pyhanko-certvalidator>=0.21
+pyhanko>=0.25
+reportlab>=4.0
+# xhtml2pdf must be installed with --no-deps to skip svglib (which needs pycairo).
+# See bootstrap instructions above.

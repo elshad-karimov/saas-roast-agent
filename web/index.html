@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaaS Roast Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<div class="bg-glow bg-glow-2"></div>
+
+<header>
+  <div class="container">
+    <div class="brand">
+      <div class="brand-mark">🔥</div>
+      <div>
+        <h1>SaaS Roast Agent</h1>
+        <p class="tagline">An AI senior engineer that audits your SaaS before customers do.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section id="form-view">
+    <form id="review-form">
+
+      <label for="project" class="dropzone" id="dropzone">
+        <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <div class="dropzone-text">Drop your project <code>.zip</code> here</div>
+        <div class="dropzone-hint">or click to browse · <code>node_modules</code>, <code>.git</code>, builds auto-skipped</div>
+        <div class="dropzone-filename" id="dropzone-filename" hidden></div>
+        <input type="file" id="project" name="project" accept=".zip" required hidden>
+      </label>
+
+      <div class="field">
+        <label class="field-label">Review tone</label>
+        <div class="mode-cards">
+          <label class="mode-card">
+            <input type="radio" name="mode" value="strict" checked>
+            <div class="mode-card-inner">
+              <div class="mode-card-title">Strict</div>
+              <div class="mode-card-desc">Serious enterprise audit</div>
+            </div>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="mode" value="roast">
+            <div class="mode-card-inner">
+              <div class="mode-card-title">Roast 🔥</div>
+              <div class="mode-card-desc">Brutally honest senior</div>
+            </div>
+          </label>
+          <label class="mode-card">
+            <input type="radio" name="mode" value="fix-plan">
+            <div class="mode-card-inner">
+              <div class="mode-card-title">Fix Plan</div>
+              <div class="mode-card-desc">7-day action steps</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" id="multi_agent" name="multi_agent" value="true">
+        <span class="toggle-slider"></span>
+        <span class="toggle-label">
+          <strong>Multi-agent review</strong>
+          <span class="toggle-meta">5 specialists run in parallel + synthesis · deeper findings, ~5× cost</span>
+        </span>
+      </label>
+
+      <details class="advanced">
+        <summary>Optional context (improves results)</summary>
+        <div class="advanced-grid">
+          <div class="field">
+            <label for="tech_stack" class="field-label">Tech stack</label>
+            <input type="text" id="tech_stack" name="tech_stack" placeholder="FastAPI, React, PostgreSQL">
+          </div>
+          <div class="field">
+            <label for="database" class="field-label">Database</label>
+            <input type="text" id="database" name="database" placeholder="PostgreSQL">
+          </div>
+          <div class="field">
+            <label for="tenancy" class="field-label">Tenancy model</label>
+            <input type="text" id="tenancy" name="tenancy" placeholder="shared tables with tenant_id">
+          </div>
+          <div class="field">
+            <label for="context" class="field-label">Business context</label>
+            <input type="text" id="context" name="context" placeholder="ERP SaaS for retail">
+          </div>
+        </div>
+      </details>
+
+      <button type="submit" id="submit-btn" class="btn-primary">
+        <span class="btn-primary-label">Roast my SaaS</span>
+        <span class="btn-primary-arrow">→</span>
+      </button>
+    </form>
+
+    <section id="recent-section" class="recent" hidden>
+      <h2>Recent reviews</h2>
+      <ul id="recent-list"></ul>
+    </section>
+  </section>
+
+  <section id="status-view" hidden>
+    <div class="status-card">
+      <div class="status-pulse"></div>
+      <h2 id="status-title">Starting review…</h2>
+      <p id="status-step" class="status-step">queued</p>
+      <ol class="steps" id="steps-list">
+        <li data-step="extracting">Extract</li>
+        <li data-step="scanning">Scan files</li>
+        <li data-step="bundling">Bundle context</li>
+        <li data-step="calling claude">Claude reviews</li>
+        <li data-step="writing report">Write report</li>
+      </ol>
+      <p class="hint">Adaptive thinking on a full project takes 1–3 minutes.</p>
+    </div>
+  </section>
+
+  <section id="report-view" hidden>
+    <div class="report-hero">
+      <div class="score-ring-wrap">
+        <svg class="score-ring" viewBox="0 0 200 200">
+          <circle class="ring-bg" cx="100" cy="100" r="88"/>
+          <circle class="ring-fill" id="ring-fill" cx="100" cy="100" r="88"/>
+        </svg>
+        <div class="score-ring-text">
+          <div class="score-number" id="report-score">--</div>
+          <div class="score-total">/ 100</div>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-project" id="hero-project">—</div>
+        <div class="hero-status" id="report-status">—</div>
+        <div class="hero-line"><span id="report-files">—</span> files reviewed</div>
+        <div class="hero-actions">
+          <a id="download-md" class="btn-ghost" target="_blank">.md</a>
+          <a id="download-json" class="btn-ghost" target="_blank">.json</a>
+          <a id="download-pdf" class="btn-ghost" target="_blank">.pdf</a>
+          <a id="download-card" class="btn-ghost" target="_blank">.png card</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button id="generate-fixes-btn" class="btn-primary-sm">⚡ Generate fix pack</button>
+      <button id="compare-btn" class="btn-ghost">📊 Compare to previous…</button>
+      <button id="new-review-btn" class="btn-ghost">+ New review</button>
+      <input type="file" id="compare-file-input" accept=".json,application/json" hidden>
+    </div>
+
+    <figure id="card-preview" class="card-preview" hidden>
+      <img id="card-img" alt="Score card preview">
+      <figcaption>Right-click → Save image, or <code>.png card</code> above. Standard 1200×630 — drops cleanly into Twitter/X, LinkedIn, Slack.</figcaption>
+    </figure>
+
+    <div class="category-grid" id="category-grid"></div>
+
+    <div id="compare-panel" class="panel" hidden>
+      <h3 id="compare-title">Comparing reports…</h3>
+      <p id="compare-step" class="hint">starting</p>
+      <div id="compare-summary-box" hidden>
+        <div class="compare-stats">
+          <div class="stat">
+            <div class="stat-label">Score change</div>
+            <div class="stat-value" id="compare-delta">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Resolved</div>
+            <div class="stat-value" id="compare-resolved" style="color:var(--success)">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Persisting</div>
+            <div class="stat-value" id="compare-persisting" style="color:var(--warning)">—</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">New</div>
+            <div class="stat-value" id="compare-new" style="color:var(--danger)">—</div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <a id="download-comparison" class="btn-ghost" target="_blank">comparison.md</a>
+          <a id="download-comparison-pdf" class="btn-ghost" target="_blank">comparison.pdf</a>
+        </div>
+      </div>
+      <article id="comparison-content" class="markdown-body" hidden></article>
+    </div>
+
+    <div id="fix-pack-panel" class="panel" hidden>
+      <h3 id="fix-pack-title">Generating fix pack…</h3>
+      <p id="fix-pack-step" class="hint">queued</p>
+      <p id="fix-pack-summary" class="fix-pack-summary" hidden></p>
+      <ul id="fix-pack-files" hidden></ul>
+      <a id="download-fixes" class="btn-primary-sm" hidden target="_blank">⬇ Download fix pack (.zip)</a>
+    </div>
+
+    <article id="report-content" class="markdown-body"></article>
+  </section>
+
+  <section id="error-view" hidden>
+    <div class="error-card">
+      <div class="error-icon">⚠</div>
+      <h2>Something went wrong</h2>
+      <pre id="error-message"></pre>
+      <button id="retry-btn" class="btn-ghost">Try again</button>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <p>Powered by <code>claude-opus-4-7</code> · roasted before customers do.</p>
+  </div>
+</footer>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
